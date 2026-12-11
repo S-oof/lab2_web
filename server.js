@@ -24,7 +24,7 @@ server.register(fastifyStatic, {
     prefix: '/'
 });
 
-function validate(data) { // перевірки отриманих даних (без змін)
+function validate(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) {
         return 'Некоректний формат даних';
     }
@@ -52,10 +52,9 @@ function validate(data) { // перевірки отриманих даних (�
         return 'Некоректна електронна пошта';
     }
 
-    const allowedTopics = ['cooperation', 'job', 'other'];
-
-    if (!allowedTopics.includes(data.topic)) {
-        return 'Оберіть допустиму тему звернення';
+    // Перевірка додаткового поля вашого варіанта: обов'язкове ціле число rating від 1 до 5
+    if (!Number.isInteger(data.rating) || data.rating < 1 || data.rating > 5) {
+        return 'Оцінка (rating) має бути цілим числом від 1 до 5';
     }
 
     return null;
@@ -102,7 +101,7 @@ server.post('/api/contact', async function (req, reply) {
         email: data.email.trim(),
         subject: data.subject.trim(),
         message: data.message.trim(),
-        topic: data.topic
+        rating: data.rating
     };
 
     try {

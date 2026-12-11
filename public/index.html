@@ -38,7 +38,7 @@
     
             <header id="main-header">
                 <div class="header-content p-6">
-                    <h1 class="text-3xl font-bold inline-block mr-3">Точно Інша Людина</h1> 
+                    <h1 class="text-3xl font-bold inline-block mr-3">Рєпіна Софія</h1> 
                     <span class="status-badge">Available for Hire</span>
                     <p class="contact-info mt-3 text-sm">
                         <b>Date of birth:</b> 14.07.2008 | <b>Nationality:</b> Ukrainian | <b>Gender:</b> Female | 
@@ -152,25 +152,40 @@
             </button>
 
             <h3 class="text-xl font-serif font-bold text-rose-500 mb-2">🖤 Feedback Form</h3>
-            <p class="text-xs opacity-70 mb-4">Форма зворотного зв'язку (надсилання на Formspree)</p>
+            <p class="text-xs opacity-70 mb-4">Форма зворотного зв'язку</p>
 
-            <form action="https://formspree.io/f/mljjodqd" method="POST" class="space-y-3 text-xs font-mono">
+            <form id="contact-form" onsubmit="handleFormSubmit(event)" class="space-y-3 text-xs font-mono">
                 <div>
                     <label class="block text-rose-400 mb-1">Ім’я:</label>
                     <input type="text" name="name" required placeholder="Ваше ім'я" class="w-full p-2 rounded-lg border outline-none sub-card">
                 </div>
+
                 <div>
                     <label class="block text-rose-400 mb-1">Email:</label>
                     <input type="email" name="email" required placeholder="name@example.com" class="w-full p-2 rounded-lg border outline-none sub-card">
                 </div>
+                
                 <div>
                     <label class="block text-rose-400 mb-1">Номер телефону:</label>
                     <input type="tel" name="phone" placeholder="+380XXXXXXXXX" class="w-full p-2 rounded-lg border outline-none sub-card">
                 </div>
+
+                <div>
+                    <label class="block text-rose-400 mb-1">Оцінка від 1 до 5 (rating):</label>
+                    <input type="number" name="rating" min="1" max="5" step="1" required placeholder="5" class="w-full p-2 rounded-lg border outline-none sub-card">
+                </div>
+
+                <div>
+                    <label class="block text-rose-400 mb-1">Тема (subject):</label>
+                    <input type="text" name="subject" required placeholder="Тема повідомлення" class="w-full p-2 rounded-lg border outline-none sub-card">
+                </div>
+
                 <div>
                     <label class="block text-rose-400 mb-1">Повідомлення:</label>
                     <textarea name="message" rows="3" required placeholder="Ваш текст..." class="w-full p-2 rounded-lg border outline-none sub-card"></textarea>
                 </div>
+
+                <div id="form-status" class="hidden p-2.5 rounded-lg border text-center font-semibold"></div>
                 <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold uppercase rounded-lg transition-all">
                     Надіслати ✝️
                 </button>
@@ -317,6 +332,55 @@
         function closeModal() {
             const modal = document.getElementById('feedback-modal');
             if(modal) modal.classList.add('hidden');
+        }
+        async function handleFormSubmit(event) {
+            // скасування стандартного перезавантаження сторінки
+            event.preventDefault();
+
+            const form = event.target;
+            const statusBox = document.getElementById('form-status');
+
+            // читання значення полів форми
+            const formData = new FormData(form);
+            const payload = {
+                name: formData.get('name').trim(),
+                email: formData.get('email').trim(),
+                subject: formData.get('subject').trim(),
+                message: formData.get('message').trim(),
+                rating: parseInt(formData.get('rating'), 10) // Ціле число від 1 до 5
+            };
+
+            statusBox.className = "p-2.5 rounded-lg border text-center font-semibold border-zinc-600 text-zinc-300";
+            statusBox.innerText = "Надсилання...";
+
+            try {
+                // POST-запит на відносний URL /api/contact
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Показ повідомлення сервера про успіх
+                    statusBox.className = "p-2.5 rounded-lg border text-center font-semibold bg-emerald-950/70 border-emerald-500 text-emerald-300";
+                    statusBox.innerText = result.message || "Повідомлення успішно надіслано!";
+                    
+                    // Очищення форми лише після успішної відповіді
+                    form.reset();
+                } else {
+                    // Показ повідомлення сервера про помилку валідації
+                    statusBox.className = "p-2.5 rounded-lg border text-center font-semibold bg-rose-950/70 border-rose-500 text-rose-300";
+                    statusBox.innerText = result.error || result.message || "Помилка валідації даних.";
+                }
+            } catch (error) {
+                statusBox.className = "p-2.5 rounded-lg border text-center font-semibold bg-rose-950/70 border-rose-500 text-rose-300";
+                statusBox.innerText = "Не вдалося з'єднатися із сервером.";
+            }
         }
     </script>
 </body>
